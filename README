@@ -1,0 +1,58 @@
+Simple Reproduction Project for https://github.com/webpack/webpack/issues/20793
+
+The repository includes a built JS bundle inside `public/javascripts`, built 
+by Webpack 5.106.0. The `index.html` file is a simple HTML page that loads the JS
+file. If you open this JS file in your browser the following error is produced:
+
+```
+Uncaught ReferenceError: __WEBPACK_DEFAULT_EXPORT__ is not defined
+    <anonymous> webpack://webpack-repro/./node_modules/d3-interpolate/src/constant.js?:3
+    js file:///development/breautek/webpack-repro/public/javascripts/webportal.js:2549
+    __webpack_require__ file:///development/breautek/webpack-repro/public/javascripts/webportal.js:5709
+    <anonymous> webpack://webpack-repro/./node_modules/d3-interpolate/src/color.js?:7
+    js file:///development/breautek/webpack-repro/public/javascripts/webportal.js:2539
+    __webpack_require__ file:///development/breautek/webpack-repro/public/javascripts/webportal.js:5709
+    <anonymous> webpack://webpack-repro/./node_modules/d3-interpolate/src/rgb.js?:9
+    js file:///development/breautek/webpack-repro/public/javascripts/webportal.js:2689
+    __webpack_require__ file:///development/breautek/webpack-repro/public/javascripts/webportal.js:5709
+    <anonymous> webpack://webpack-repro/./node_modules/d3-interpolate/src/value.js?:7
+    js file:///development/breautek/webpack-repro/public/javascripts/webportal.js:2749
+    __webpack_require__ file:///development/breautek/webpack-repro/public/javascripts/webportal.js:5709
+    <anonymous> webpack://webpack-repro/./node_modules/d3-brush/src/brush.js?:11
+    js file:///development/breautek/webpack-repro/public/javascripts/webportal.js:669
+    __webpack_require__ file:///development/breautek/webpack-repro/public/javascripts/webportal.js:5709
+    <anonymous> webpack://webpack-repro/./node_modules/d3-brush/src/index.js?:8
+    js file:///development/breautek/webpack-repro/public/javascripts/webportal.js:699
+    __webpack_require__ file:///development/breautek/webpack-repro/public/javascripts/webportal.js:5709
+    <anonymous> webpack://webpack-repro/./node_modules/d3/src/index.js?:583
+    js file:///development/breautek/webpack-repro/public/javascripts/webportal.js:5599
+    __webpack_require__ file:///development/breautek/webpack-repro/public/javascripts/webportal.js:5709
+    <anonymous> webpack://webpack-repro/./src/entry.js?:2
+    js file:///development/breautek/webpack-repro/public/javascripts/webportal.js:19
+    __webpack_require__ file:///development/breautek/webpack-repro/public/javascripts/webportal.js:5709
+    <anonymous> file:///development/breautek/webpack-repro/public/javascripts/webportal.js:5749
+    <anonymous> file:///development/breautek/webpack-repro/public/javascripts/webportal.js:5751
+webportal.js line 2549 > eval:3:34
+```
+
+The offending code that raises this error shows:
+
+```
+{__webpack_require__.r(__webpack_exports__);
+/* harmony default export */ __webpack_exports__["default"] = (x => () => x);
+Reflect.getOwnPropertyDescriptor(__WEBPACK_DEFAULT_EXPORT__, "name").writable || Reflect.defineProperty(__WEBPACK_DEFAULT_EXPORT__, "name", { value: "default", configurable: true });
+
+
+//# sourceURL=webpack://webpack-repro/./node_modules/d3-interpolate/src/constant.js?
+}
+```
+
+Downgrading to Webpack 5.105.4 does not reproduce this issue:
+
+```
+npm install webpack@5.105.4
+npm run build
+```
+
+And then refresh the index.html window in the browser, to observe that the JS file loads
+without error.
